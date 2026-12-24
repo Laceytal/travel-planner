@@ -48,7 +48,6 @@ js/trips.js       логика: фильтры, расчёты, валидаци
 js/api.js         запросы к Open-Meteo
 js/storage.js     работа с localStorage
 js/utils.js       даты, деньги, debounce, создание элементов
-fonts/            шрифт Golos Text
 tests/            E2E-тесты
 ```
 
@@ -66,5 +65,4 @@ pytest tests
 ## Сторонние ресурсы
 
 - Данные Open-Meteo, лицензия CC BY 4.0.
-- Шрифт [Golos Text](https://fontsource.org/fonts/golos-text), лицензия SIL OFL 1.1 (`fonts/LICENSE.txt`).
 - При разработке использовался ИИ-ассистент Perplexity.
