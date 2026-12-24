@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Планировщик путешествий: поездки, план по дням, бюджет и погода">
+  <title>Маршрут: планировщик путешествий</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container header__row">
+      <a class="logo" href="#/">Маршрут</a>
+      <button class="btn btn--ghost" id="themeBtn" type="button">Тёмная тема</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Экран 1: список поездок -->
+    <section id="listView">
+      <div class="page-head">
+        <h1>Мои поездки</h1>
+        <button class="btn btn--primary" id="newTripBtn" type="button">Новая поездка</button>
+      </div>
+
+      <div class="toolbar" id="toolbar">
+        <label class="field">
+          <span>Поиск</span>
+          <input type="search" id="searchInput" placeholder="Название или город">
+        </label>
+        <label class="field">
+          <span>Статус</span>
+          <select id="statusSelect">
+            <option value="all">Все</option>
+            <option value="upcoming">Предстоящие</option>
+            <option value="current">Идут сейчас</option>
+            <option value="past">Завершённые</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Сортировка</span>
+          <select id="sortSelect">
+            <option value="date">По дате начала</option>
+            <option value="title">По названию</option>
+            <option value="budget">По бюджету, сначала большой</option>
+          </select>
+        </label>
+      </div>
+
+      <ul class="trips" id="tripsList"></ul>
+
+      <div class="empty" id="emptyList" hidden>
+        <h2>Поездок пока нет</h2>
+        <p>Создайте первую поездку или загрузите готовый пример, чтобы посмотреть, как всё устроено.</p>
+        <button class="btn" id="demoBtn" type="button">Загрузить пример</button>
+      </div>
+      <div class="empty" id="emptySearch" hidden>
+        <h2>Ничего не найдено</h2>
+        <p>Измените запрос или сбросьте фильтры.</p>
+        <button class="btn" id="resetBtn" type="button">Сбросить фильтры</button>
+      </div>
+    </section>
+
+    <!-- Экран 2: одна поездка -->
+    <section id="tripView" hidden>
+      <a class="back" href="#/">Все поездки</a>
+      <div class="page-head">
+        <div>
+          <h1 id="tripTitle"></h1>
+          <p class="muted" id="tripMeta"></p>
+        </div>
+        <div class="actions">
+          <button class="btn" id="editTripBtn" type="button">Изменить</button>
+          <button class="btn btn--danger" id="deleteTripBtn" type="button">Удалить</button>
+        </div>
+      </div>
+
+      <section class="block" aria-labelledby="weatherHeading">
+        <h2 id="weatherHeading">Погода</h2>
+        <div id="weather" aria-live="polite"></div>
+      </section>
+
+      <div class="columns">
+        <section class="block" aria-labelledby="planHeading">
+          <h2 id="planHeading">План</h2>
+          <form class="event-form" id="eventForm" novalidate>
+            <label class="field field--wide">
+              <span>Событие</span>
+              <input type="text" name="title" maxlength="80" placeholder="Например, экскурсия по кремлю">
+              <small class="error" data-error="title"></small>
+            </label>
+            <label class="field">
+              <span>Дата</span>
+              <input type="date" name="date">
+              <small class="error" data-error="date"></small>
+            </label>
+            <label class="field">
+              <span>Время</span>
+              <input type="time" name="time">
+              <small class="error" data-error="time"></small>
+            </label>
+            <label class="field">
+              <span>Категория</span>
+              <select name="category" id="categorySelect"></select>
+            </label>
+            <label class="field">
+              <span>Стоимость, ₽</span>
+              <input type="number" name="cost" min="0" step="1" placeholder="0">
+              <small class="error" data-error="cost"></small>
+            </label>
+            <button class="btn btn--primary" type="submit">Добавить</button>
+          </form>
+          <div id="plan"></div>
+        </section>
+
+        <section class="block" aria-labelledby="budgetHeading">
+          <h2 id="budgetHeading">Бюджет</h2>
+          <div id="budget"></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="empty" id="notFoundView" hidden>
+      <h1>Поездка не найдена</h1>
+      <p>Возможно, она была удалена.</p>
+      <a class="btn" href="#/">К списку поездок</a>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    Данные о городах и погоде:
+    <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>
+  </footer>
+
+  <!-- Форма создания и изменения поездки -->
+  <dialog class="dialog" id="tripDialog" aria-labelledby="dialogTitle">
+    <form id="tripForm" novalidate>
+      <h2 id="dialogTitle">Новая поездка</h2>
+
+      <label class="field">
+        <span>Город</span>
+        <input type="text" id="cityInput" name="city" autocomplete="off" placeholder="Начните вводить название">
+        <small class="error" data-error="city"></small>
+      </label>
+      <div class="cities" id="cities" aria-live="polite"></div>
+
+      <label class="field">
+        <span>Название поездки</span>
+        <input type="text" name="title" maxlength="60" placeholder="Например, выходные в Казани">
+        <small class="error" data-error="title"></small>
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>Начало</span>
+          <input type="date" name="startDate">
+          <small class="error" data-error="startDate"></small>
+        </label>
+        <label class="field">
+          <span>Конец</span>
+          <input type="date" name="endDate">
+          <small class="error" data-error="endDate"></small>
+        </label>
+      </div>
+      <label class="field">
+        <span>Бюджет, ₽</span>
+        <input type="number" name="budget" min="1" step="1" placeholder="30000">
+        <small class="error" data-error="budget"></small>
+      </label>
+
+      <div class="actions actions--end">
+        <button class="btn" id="cancelBtn" type="button">Отмена</button>
+        <button class="btn btn--primary" type="submit">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
