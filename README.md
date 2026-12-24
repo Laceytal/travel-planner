@@ -57,7 +57,7 @@ tests/            E2E-тесты
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r tests/requirements.txt
 playwright install chromium
-pytest tests
+python -m pytest tests
 ```
 
 Ответы API в тестах подменяются, поэтому интернет для них не нужен.
@@ -65,4 +65,3 @@ pytest tests
 ## Сторонние ресурсы
 
 - Данные Open-Meteo, лицензия CC BY 4.0.
-- При разработке использовался ИИ-ассистент Perplexity.
