@@ -16,19 +16,18 @@ const ARCHIVE_DELAY = 7;   // архив отстаёт от текущей да
 const citiesCache = new Map();
 
 async function request(url, params, signal) {
-  let response;
+  let status;
   try {
-    response = await fetch(`${url}?${new URLSearchParams(params)}`, {
+    const response = await fetch(`${url}?${new URLSearchParams(params)}`, {
       signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT)])
     });
+    if (response.ok) return await response.json();
+    status = response.status;
   } catch (error) {
-    if (error.name === 'AbortError') throw error; // запрос отменили мы сами
+    if (signal.aborted) throw error; // запрос отменило само приложение
     throw new Error('Нет связи с сервером. Проверьте интернет и повторите попытку.');
   }
-  if (!response.ok) {
-    throw new Error(`Сервер ответил ошибкой ${response.status}. Попробуйте позже.`);
-  }
-  return response.json();
+  throw new Error(`Сервер ответил ошибкой ${status}. Попробуйте позже.`);
 }
 
 export async function searchCities(query, signal) {
